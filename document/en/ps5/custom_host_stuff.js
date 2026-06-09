@@ -8,11 +8,60 @@ const MAINLOOP_EXECUTE_PAYLOAD_REQUEST = "mainloop_execute_payload_request";
 
 let exploitStarted = false;
 
+async function handleExploitFailure(errorMsg, delayMs) {
+    log("Exploit failed: " + errorMsg, LogLevel.ERROR);
+    
+    let retryCount = parseInt(sessionStorage.getItem("exploit_retry_count") || "0");
+    retryCount++;
+    sessionStorage.setItem("exploit_retry_count", retryCount.toString());
+
+    if (retryCount >= 5) {
+        sessionStorage.removeItem("exploit_retry_count");
+        sessionStorage.removeItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
+        
+        log("Exploit failed 5 times consecutively. Clearing temporary cache and stopping auto-retry...", LogLevel.WARN);
+        
+        try {
+            if ('caches' in window) {
+                const keys = await caches.keys();
+                for (const key of keys) {
+                    await caches.delete(key);
+                }
+            }
+        } catch (e) {}
+        
+        try {
+            if ('serviceWorker' in navigator) {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                for (const registration of registrations) {
+                    await registration.unregister();
+                }
+            }
+        } catch (e) {}
+
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        await switchPage("pre-jb-view");
+        exploitStarted = false;
+        
+        // Reset URL path to stop reload loop and clear hash/query
+        window.location.href = window.location.pathname;
+        return;
+    }
+
+    log(`Retrying in ${delayMs / 1000} seconds... (Attempt ${retryCount}/5)`, LogLevel.LOG);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    window.location.reload();
+}
+
 async function run(wkonly = false, animate = true) {
     if (exploitStarted) {
         return;
     }
     exploitStarted = true;
+
+    if (animate) {
+        sessionStorage.setItem("exploit_retry_count", "0");
+    }
 
     await switchPage("console-view", animate);
 
@@ -28,12 +77,8 @@ async function run(wkonly = false, animate = true) {
         await run_psfree(fw_str);
 
     } catch (error) {
-        log("Webkit exploit failed: " + error, LogLevel.ERROR);
-
-        log("Retrying in 2 seconds...", LogLevel.LOG);
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        window.location.reload();
-        return; // this is necessary
+        await handleExploitFailure("Webkit exploit failed: " + error, 2000);
+        return;
     }
 
     try {
@@ -43,9 +88,7 @@ async function run(wkonly = false, animate = true) {
         // p.write8(new int64(0,0), 0); // crash
     }
 
-    log("Retrying in 4 seconds...", LogLevel.LOG);
-    await new Promise((resolve) => setTimeout(resolve, 4000));
-    window.location.reload();
+    await handleExploitFailure("Kernel exploit failed", 4000);
 }
 
 async function switchPage(id, animate = true) {
