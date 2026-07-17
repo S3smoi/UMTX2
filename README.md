@@ -9,7 +9,7 @@ A simplified and overhauled PS5 Jailbreak host featuring a clean and modern user
   * **Full Jailbreak**: Triggers the webkit exploit and UMTX kernel exploit to load the ELF loader.
   * **Webkit-only**: For sending Webkit-only payloads.
 * **Payload Included**:
-  * **Payload Manager** (`pldmgr_v0.3.1.elf`): Prominently positioned in the top-center for easy injection.
+  * **Payload Manager** (`pldmgr_v0.3.3.elf`): Prominently positioned in the top-center for easy injection.
 
 ## Site Hosting
 
