@@ -43,11 +43,11 @@ const payload_map = [
     {
         displayTitle: "Payload Manager",
         description: "Manage and auto-run payloads",
-        fileName: "pldmgr_v0.3.3.elf",
+        fileName: "pldmgr_v0.4.1.elf",
         author: "itsPLK",
         projectSource: "https://github.com/itsPLK/ps5-payload-manager",
-        binarySource: "https://github.com/itsPLK/ps5-payload-manager/releases/tag/v0.3.3",
-        version: "0.3.3",
+        binarySource: "https://github.com/itsPLK/ps5-payload-manager/releases/tag/v0.4.1",
+        version: "0.4.1",
         toPort: 9021
     },
     {
